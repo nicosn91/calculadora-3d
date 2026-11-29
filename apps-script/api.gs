@@ -24,6 +24,7 @@ function doPost(e) {
     var d = JSON.parse(e.postData.contents);
     if (d.token !== API_TOKEN) return respuesta_({ ok: false, error: 'token' });
     if (d.action === 'guardar') return respuesta_({ ok: true, fila: guardarFila_(d.fila) });
+    if (d.action === 'guardarConfig') { guardarConfig_(d.config); return respuesta_({ ok: true, config: leerConfig_() }); }
     return respuesta_({ ok: false, error: 'accion' });
   } catch (err) {
     return respuesta_({ ok: false, error: String(err) });
@@ -87,4 +88,30 @@ function guardarFila_(f) {
   h.getRange(destino, 1).setNumberFormat('dd/mm/yyyy');
   h.getRange(destino, 14, 1, 2).setValues([[f.porcentaje === undefined ? '' : f.porcentaje, f.notas || '']]);
   return destino;
+}
+
+function num_(v, nombre) {
+  var n = Number(v);
+  if (v === '' || v === null || isNaN(n) || n < 0) throw new Error('Valor inválido en ' + nombre);
+  return n;
+}
+
+function guardarConfig_(cfg) {
+  var aj = SpreadsheetApp.getActive().getSheetByName('Ajustes');
+  var a = cfg.ajustes || {};
+  var celdas = { electricidad: 'C5', trabajoManual: 'C11', diseno: 'C12', gastosFijosMes: 'C13', horasMes: 'C14', cargoFijo: 'C15', ganancia: 'C17' };
+  var vals = {};
+  Object.keys(celdas).forEach(function (k) { vals[k] = num_(a[k], k); });
+  if (a.metodo !== 'Recargo sobre costo' && a.metodo !== 'Margen sobre venta') throw new Error('Método inválido');
+  var imp = (cfg.impresoras || []).map(function (p) {
+    return [num_(p.consumo, 'consumo'), num_(p.valor, 'valor'), num_(p.residual, 'residual'), num_(p.vida, 'vida'), num_(p.mantenimiento, 'mantenimiento')];
+  });
+  var mat = (cfg.materiales || []).map(function (m) { return [num_(m.recargo, 'recargo'), num_(m.desgaste, 'desgaste')]; });
+  var nImp = aj.getRange('H2:H3').getValues().filter(function (r) { return r[0] !== ''; }).length;
+  var nMat = aj.getRange('H6:H10').getValues().filter(function (r) { return r[0] !== ''; }).length;
+  if (imp.length !== nImp || mat.length !== nMat) throw new Error('La cantidad de impresoras o materiales no coincide con la planilla');
+  Object.keys(celdas).forEach(function (k) { aj.getRange(celdas[k]).setValue(vals[k]); });
+  aj.getRange('C16').setValue(a.metodo);
+  if (imp.length) aj.getRange(2, 9, imp.length, 5).setValues(imp);
+  if (mat.length) aj.getRange(6, 9, mat.length, 2).setValues(mat);
 }

@@ -7,7 +7,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <meta name="theme-color" content="#1f3a5f">
-  <link rel="stylesheet" href="style.css?v=7">
+  <link rel="stylesheet" href="style.css?v=8">
 </head>
 <body>
   <header>
@@ -15,6 +15,7 @@
     <nav>
       <button data-tab="cotizar" class="activa">Cotizar</button>
       <button data-tab="historial">Historial</button>
+      <button data-tab="ajustes">Ajustes</button>
       <button data-tab="conexion">Conexión</button>
     </nav>
     <span id="estado" class="estado"></span>
@@ -84,6 +85,38 @@
           <p id="msgGuardar" class="msg"></p>
         </div>
       </div>
+    </section>
+
+
+    <section id="tab-ajustes" hidden>
+      <div class="barra"><h2>Ajustes</h2><button id="ajRecargar">Releer de la planilla</button></div>
+      <p>Lo que cambies acá se guarda en la hoja Ajustes de la planilla, y al revés.</p>
+      <h3>Valores generales</h3>
+      <div class="fila">
+        <label>Electricidad ($/kWh) <input id="ajElectricidad" type="number" min="0" step="any"></label>
+        <label>Trabajo manual ($/hora) <input id="ajManual" type="number" min="0" step="any"></label>
+        <label>Diseño ($/hora) <input id="ajDiseno" type="number" min="0" step="any"></label>
+      </div>
+      <div class="fila">
+        <label>Gastos fijos por mes ($) <input id="ajGastos" type="number" min="0" step="any"></label>
+        <label>Horas de impresión por mes <input id="ajHoras" type="number" min="0" step="any"></label>
+        <label>Cargo fijo por pedido ($) <input id="ajCargo" type="number" min="0" step="any"></label>
+      </div>
+      <div class="fila">
+        <label>Método de ganancia <select id="ajMetodo"><option>Recargo sobre costo</option><option>Margen sobre venta</option></select></label>
+        <label>Ganancia (%) <input id="ajGanancia" type="number" min="0" step="any"></label>
+      </div>
+      <h3>Impresoras</h3>
+      <div class="tablaScroll"><table class="historial">
+        <thead><tr><th>Impresora</th><th>Consumo (W)</th><th>Valor ($)</th><th>Valor residual ($)</th><th>Vida útil (h)</th><th>Mantenimiento ($/h)</th></tr></thead>
+        <tbody id="ajImpresoras"></tbody></table></div>
+      <h3>Materiales</h3>
+      <div class="tablaScroll"><table class="historial">
+        <thead><tr><th>Material</th><th>Recargo de energía (%)</th><th>Desgaste (%)</th></tr></thead>
+        <tbody id="ajMateriales"></tbody></table></div>
+      <p class="msg">Acá se pueden cambiar los valores de las impresoras y materiales que ya existen. Para agregar o sacar una, hay que hacerlo en la planilla.</p>
+      <button id="ajGuardar" class="principal">Guardar en la planilla</button>
+      <p id="msgAjustes" class="msg"></p>
     </section>
 
     <section id="tab-historial" hidden>
@@ -167,12 +200,12 @@
       </div>
       <p id="msgNegocio" class="msg"></p>
       <h2 style="margin-top:24px">Actualizar la app</h2>
-      <p>Si no ves los cambios nuevos, tocá este botón: borra la copia guardada y recarga. Versión 7.</p>
+      <p>Si no ves los cambios nuevos, tocá este botón: borra la copia guardada y recarga. Versión 8.</p>
       <button id="actualizarApp" type="button">Buscar actualización</button>
     </section>
   </main>
 
-  <script src="calc.js?v=7"></script>
-  <script src="app.js?v=7"></script>
+  <script src="calc.js?v=8"></script>
+  <script src="app.js?v=8"></script>
 </body>
 </html>

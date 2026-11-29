@@ -23,13 +23,15 @@
     });
   }
 
-  function guardarEnPlanilla(fila) {
+  function guardarEnPlanilla(fila) { return postApi('guardar', { fila: fila }); }
+
+  function postApi(accion, extra) {
     var url = leer('apiUrl'), token = leer('apiToken');
     if (!url || !token) return Promise.reject(new Error('Falta configurar la conexión'));
     return fetch(url, {
       method: 'POST',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' }, // evita la verificación previa de CORS
-      body: JSON.stringify({ token: token, action: 'guardar', fila: fila })
+      body: JSON.stringify(Object.assign({ token: token, action: accion }, extra))
     }).then(function (r) { return r.json(); }).then(function (d) {
       if (!d.ok) throw new Error(d.error === 'token' ? 'La clave no coincide' : (d.error || 'Error'));
       return d;
@@ -254,13 +256,60 @@
     setTimeout(function () { window.print(); }, 300);   // deja cargar el logo antes de imprimir
   }
 
+  // ---------- ajustes (se guardan en la planilla) ----------
+  function cel(clase, v, paso) { return '<td><input class="' + clase + '" type="number" min="0" step="' + (paso || 'any') + '" value="' + esc(v) + '"></td>'; }
+  function r2(x) { return Math.round(Number(x) * 1e6) / 1e6; }
+  function llenarAjustes() {
+    if (!cfg) return;
+    var a = cfg.ajustes;
+    $('ajElectricidad').value = a.electricidad; $('ajManual').value = a.trabajoManual; $('ajDiseno').value = a.diseno;
+    $('ajGastos').value = a.gastosFijosMes; $('ajHoras').value = a.horasMes; $('ajCargo').value = a.cargoFijo;
+    $('ajMetodo').value = a.metodo; $('ajGanancia').value = r2(a.ganancia * 100);
+    $('ajImpresoras').innerHTML = cfg.impresoras.map(function (p) {
+      return '<tr><td>' + esc(p.nombre) + '</td>' + cel('iConsumo', p.consumo) + cel('iValor', p.valor) + cel('iResidual', p.residual) + cel('iVida', p.vida) + cel('iMant', p.mantenimiento) + '</tr>';
+    }).join('');
+    $('ajMateriales').innerHTML = cfg.materiales.map(function (m) {
+      return '<tr><td>' + esc(m.nombre) + '</td>' + cel('mRecargo', r2(m.recargo * 100)) + cel('mDesgaste', r2(m.desgaste * 100)) + '</tr>';
+    }).join('');
+    msg('msgAjustes', '');
+  }
+  function leerAjustes() {
+    var v = function (id) { return $(id).value; };
+    var col = function (tr, c) { return tr.querySelector('.' + c).value; };
+    return {
+      ajustes: {
+        electricidad: v('ajElectricidad'), trabajoManual: v('ajManual'), diseno: v('ajDiseno'),
+        gastosFijosMes: v('ajGastos'), horasMes: v('ajHoras'), cargoFijo: v('ajCargo'),
+        metodo: v('ajMetodo'), ganancia: v('ajGanancia') === '' ? '' : Number(v('ajGanancia')) / 100
+      },
+      impresoras: Array.prototype.map.call($('ajImpresoras').children, function (tr) {
+        return { consumo: col(tr, 'iConsumo'), valor: col(tr, 'iValor'), residual: col(tr, 'iResidual'), vida: col(tr, 'iVida'), mantenimiento: col(tr, 'iMant') };
+      }),
+      materiales: Array.prototype.map.call($('ajMateriales').children, function (tr) {
+        return { recargo: col(tr, 'mRecargo') === '' ? '' : Number(col(tr, 'mRecargo')) / 100, desgaste: col(tr, 'mDesgaste') === '' ? '' : Number(col(tr, 'mDesgaste')) / 100 };
+      })
+    };
+  }
+  function guardarAjustes() {
+    $('ajGuardar').disabled = true;
+    msg('msgAjustes', 'Guardando…');
+    postApi('guardarConfig', { config: leerAjustes() }).then(function (d) {
+      cfg = d.config; guardar('cfgCache', JSON.stringify(cfg));
+      armarCampos(); llenarAjustes();
+      msg('msgAjustes', 'Guardado en la planilla.', 'ok');
+    }).catch(function (e) {
+      msg('msgAjustes', 'No se pudo guardar: ' + e.message, 'error');
+    }).then(function () { $('ajGuardar').disabled = false; });
+  }
+
   // ---------- pestañas ----------
   function mostrarTab(t) {
-    ['cotizar', 'historial', 'conexion'].forEach(function (x) { $('tab-' + x).hidden = x !== t; });
+    ['cotizar', 'historial', 'ajustes', 'conexion'].forEach(function (x) { $('tab-' + x).hidden = x !== t; });
     Array.prototype.forEach.call(document.querySelectorAll('nav button'), function (b) {
       b.classList.toggle('activa', b.dataset.tab === t);
     });
     if (t === 'historial') cargarHistorial();
+    if (t === 'ajustes') llenarAjustes();
   }
 
   // ---------- arranque ----------
@@ -274,6 +323,8 @@
       recalcular();
     });
     iniciarNegocio();
+    $('ajGuardar').addEventListener('click', guardarAjustes);
+    $('ajRecargar').addEventListener('click', function () { cargarConfig().then(llenarAjustes); });
     $('actualizarApp').addEventListener('click', function () {
       var p = [];
       if (navigator.serviceWorker) p.push(navigator.serviceWorker.getRegistrations().then(function (rs) { return Promise.all(rs.map(function (r) { return r.unregister(); })); }));
