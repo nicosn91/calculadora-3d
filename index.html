@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Calculadora 3D</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#1f3a5f">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>Calculadora 3D</h1>
+    <nav>
+      <button data-tab="cotizar" class="activa">Cotizar</button>
+      <button data-tab="historial">Historial</button>
+      <button data-tab="conexion">Conexión</button>
+    </nav>
+    <span id="estado" class="estado"></span>
+  </header>
+
+  <main>
+    <section id="tab-cotizar">
+      <div class="grid">
+        <div class="col">
+          <h2>Datos del lote</h2>
+          <label>Cliente <input id="cliente"></label>
+          <label>Producto <input id="producto"></label>
+          <div class="fila">
+            <label>Unidades iguales <input id="unidades" type="number" min="1" step="1" value="1"></label>
+            <label>Impresora <select id="impresora"></select></label>
+          </div>
+          <div class="fila">
+            <label>Horas de impresión <input id="horas" type="number" min="0" step="any" value="0"></label>
+            <label>Minutos adicionales <input id="minutos" type="number" min="0" step="any" value="0"></label>
+          </div>
+          <div class="fila">
+            <label>Trabajo manual (min/lote) <input id="manualMin" type="number" min="0" step="any" value="0"></label>
+            <label>Diseño (min/lote) <input id="disenoMin" type="number" min="0" step="any" value="0"></label>
+          </div>
+          <div class="fila">
+            <label>Embalaje ($/unidad) <input id="embalaje" type="number" min="0" step="any" value="0"></label>
+            <label>Accesorios ($/unidad) <input id="accesorios" type="number" min="0" step="any" value="0"></label>
+          </div>
+          <div class="fila">
+            <label>Otros gastos ($/lote) <input id="otros" type="number" min="0" step="any" value="0"></label>
+            <label>Reserva por fallas (%) <input id="reserva" type="number" min="0" step="any" value="10"></label>
+          </div>
+
+          <h2>Material</h2>
+          <label>Tipo de filamento <select id="filamento"></select></label>
+          <table class="colores">
+            <thead><tr><th>Color</th><th>Pieza (g)</th><th>Purga (g)</th><th>Precio $/kg</th></tr></thead>
+            <tbody id="colores"></tbody>
+          </table>
+
+          <h2>Precio</h2>
+          <div class="fila">
+            <label>Comisión sobre venta (%) <input id="comision" type="number" min="0" step="any" value="0"></label>
+            <label>Otros cargos (%) <input id="otrosCargos" type="number" min="0" step="any" value="0"></label>
+          </div>
+          <div class="fila">
+            <label><span id="lblPorcentaje">Ganancia (%)</span> <input id="porcentaje" type="number" min="0" step="any" value="200"></label>
+            <label>Redondear a múltiplos de <input id="redondeo" type="number" min="0" step="any" value="100"></label>
+          </div>
+          <label>Precio manual por unidad (opcional) <input id="precioManual" type="number" min="0" step="any"></label>
+        </div>
+
+        <div class="col resultado">
+          <h2>Resultado</h2>
+          <div class="destacado">
+            <div><span>Precio por unidad</span><strong id="r-precio">-</strong></div>
+            <div><span>Venta total</span><strong id="r-venta">-</strong></div>
+            <div><span>Ganancia</span><strong id="r-ganancia">-</strong></div>
+            <div><span>Margen sobre venta</span><strong id="r-margen">-</strong></div>
+          </div>
+          <div id="aviso" class="aviso" hidden></div>
+          <table class="detalle">
+            <tbody id="detalle"></tbody>
+          </table>
+          <label>Notas <input id="notas" placeholder="Opcional"></label>
+          <button id="guardar" class="principal">Guardar en Historial</button>
+          <p id="msgGuardar" class="msg"></p>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-historial" hidden>
+      <div class="barra">
+        <h2>Historial</h2>
+        <button id="recargar">Actualizar</button>
+      </div>
+      <div class="tablaScroll">
+        <table class="historial">
+          <thead>
+            <tr><th>Fecha</th><th>Cliente</th><th>Producto</th><th>Unid.</th><th>Impresora</th><th>Filamento</th><th>Costo</th><th>Venta</th><th>Ganancia</th><th>Notas</th></tr>
+          </thead>
+          <tbody id="filasHistorial"></tbody>
+        </table>
+      </div>
+      <p id="msgHistorial" class="msg"></p>
+    </section>
+
+    <section id="tab-conexion" hidden>
+      <h2>Conexión con la planilla</h2>
+      <p>Pegá acá la dirección y la clave de tu aplicación web de Apps Script. Se guardan solo en esta computadora.</p>
+      <label>Dirección (URL de la aplicación web) <input id="apiUrl" placeholder="https://script.google.com/macros/s/.../exec"></label>
+      <label>Clave <input id="apiToken" type="password" autocomplete="off"></label>
+      <button id="probar" class="principal">Guardar y probar</button>
+      <p id="msgConexion" class="msg"></p>
+    </section>
+  </main>
+
+  <script src="calc.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
