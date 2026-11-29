@@ -51,7 +51,8 @@ function leerConfig_() {
       horasMes: aj.getRange('C14').getValue(),
       cargoFijo: aj.getRange('C15').getValue(),
       metodo: aj.getRange('C16').getValue(),
-      ganancia: aj.getRange('C17').getValue()
+      ganancia: aj.getRange('C17').getValue(),
+      gastosPct: (aj.getRange('I19').getValue() === '' ? 1 : aj.getRange('I19').getValue())
     },
     impresoras: imp,
     materiales: mat,
@@ -117,6 +118,11 @@ function guardarConfig_(cfg) {
   var gas = (cfg.gastos || []).map(function (g) { return [num_(g.monto, 'gasto')]; });
   if (gas.length && gas.length !== 5) throw new Error('Los gastos fijos no coinciden con la planilla');
   if (gas.length) aj.getRange(13, 9, 5, 1).setValues(gas); // C13 es una suma de estas celdas
+  if (a.gastosPct !== undefined) {
+    var pct = num_(a.gastosPct, 'porcentaje de gastos');
+    if (pct > 1) throw new Error('El porcentaje de gastos no puede pasar de 100%');
+    aj.getRange('I19').setValue(pct);
+  }
   Object.keys(celdas).forEach(function (k) { aj.getRange(celdas[k]).setValue(vals[k]); });
   aj.getRange('C16').setValue(a.metodo);
   if (imp.length) aj.getRange(2, 9, imp.length, 5).setValues(imp);

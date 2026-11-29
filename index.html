@@ -7,7 +7,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <meta name="theme-color" content="#1f3a5f">
-  <link rel="stylesheet" href="style.css?v=13">
+  <link rel="stylesheet" href="style.css?v=14">
 </head>
 <body>
   <header>
@@ -114,7 +114,8 @@
       </div>
             <h3>Gastos fijos del negocio ($ por mes)</h3>
       <div class="fila" id="ajGastosLista"></div>
-      <p class="msg">Total de gastos fijos por mes: <strong id="ajGastosTotal">-</strong> · por hora productiva: <strong id="ajGastoHora2">-</strong></p>
+      <div class="fila"><label>% de los gastos que se asigna a 3D <input id="ajGastosPct" type="number" min="0" max="100" step="any"></label></div>
+      <p class="msg">Total de gastos fijos por mes: <strong id="ajGastosTotal">-</strong> · asignado a 3D: <strong id="ajGastosAsig">-</strong> · por hora productiva: <strong id="ajGastoHora2">-</strong></p>
       <h3>Impresoras</h3>
       <div class="tablaScroll"><table class="historial">
         <thead><tr><th>Impresora</th><th>Consumo (W)</th><th>Valor ($)</th><th>Valor residual ($)</th><th>Vida útil (h)</th><th>Mantenimiento ($/h)</th><th>Amortización ($/h) calculada</th></tr></thead>
@@ -214,12 +215,12 @@
       </div>
       <p id="msgModo" class="msg"></p>
       <h2 style="margin-top:24px">Actualizar la app</h2>
-      <p>Si no ves los cambios nuevos, tocá este botón: borra la copia guardada y recarga. Versión 13.</p>
+      <p>Si no ves los cambios nuevos, tocá este botón: borra la copia guardada y recarga. Versión 14.</p>
       <button id="actualizarApp" type="button">Buscar actualización</button>
     </section>
   </main>
 
-  <script src="calc.js?v=13"></script>
-  <script src="app.js?v=13"></script>
+  <script src="calc.js?v=14"></script>
+  <script src="app.js?v=14"></script>
 </body>
 </html>

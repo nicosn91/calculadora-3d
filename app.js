@@ -294,6 +294,7 @@
       return '<label>' + esc(g.nombre) + ' ($) <input class="gMonto" data-i="' + i + '" type="number" min="0" step="any" value="' + esc(g.monto) + '"></label>';
     }).join('');
     totalesGastos();
+    $('ajGastosPct').value = r2((a.gastosPct === undefined || a.gastosPct === '' ? 1 : a.gastosPct) * 100);
     $('ajMetodo').value = a.metodo; $('ajGanancia').value = r2(a.ganancia * 100);
     $('ajImpresoras').innerHTML = cfg.impresoras.map(function (p) {
       return '<tr><td>' + esc(p.nombre) + '</td>' + cel('iConsumo', p.consumo) + cel('iValor', p.valor) + cel('iResidual', p.residual) + cel('iVida', p.vida) + cel('iMant', p.mantenimiento) + '<td>' + $$(Number(p.vida) > 0 ? (Number(p.valor) - Number(p.residual)) / Number(p.vida) : 0) + '</td></tr>';
@@ -307,8 +308,10 @@
     var t = 0;
     Array.prototype.forEach.call(document.querySelectorAll('#ajGastosLista .gMonto'), function (i) { t += Number(i.value) || 0; });
     var h = Number($('ajHoras').value) || 0;
+    var pct = $('ajGastosPct').value === '' ? 100 : Number($('ajGastosPct').value);
     $('ajGastosTotal').textContent = $$(t);
-    $('ajGastoHora2').textContent = $$(h > 0 ? t / h : 0);
+    $('ajGastosAsig').textContent = $$(t * pct / 100);
+    $('ajGastoHora2').textContent = $$(h > 0 ? t * pct / 100 / h : 0);
   }
   function leerAjustes() {
     var v = function (id) { return $(id).value; };
@@ -316,6 +319,7 @@
     return {
       ajustes: {
         electricidad: v('ajElectricidad'), trabajoManual: v('ajManual'), diseno: v('ajDiseno'),
+        gastosPct: v('ajGastosPct') === '' ? '' : Number(v('ajGastosPct')) / 100,
         horasMes: v('ajHoras'), cargoFijo: v('ajCargo'),
         metodo: v('ajMetodo'), ganancia: v('ajGanancia') === '' ? '' : Number(v('ajGanancia')) / 100
       },
@@ -366,6 +370,7 @@
     $('ajEntrar').addEventListener('click', entrarAjustes);
     $('ajBloquear').addEventListener('click', bloquearAjustes);
     $('ajHoras').addEventListener('input', totalesGastos);
+    $('ajGastosPct').addEventListener('input', totalesGastos);
     $('ajGastosLista').addEventListener('input', totalesGastos);
     $('modoPinOk').addEventListener('click', function () { var p = $('modoPin').value.trim(); if (p) salirModoEmpleado(p); });
     $('modoPin').addEventListener('keydown', function (e) { if (e.key === 'Enter') { var p = $('modoPin').value.trim(); if (p) salirModoEmpleado(p); } });

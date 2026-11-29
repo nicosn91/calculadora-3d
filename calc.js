@@ -34,7 +34,8 @@
     var embalaje = unidades * num(inp.embalaje);
     var accesorios = unidades * num(inp.accesorios);
     var otros = num(inp.otros);
-    var gastosFijosHora = num(aj.horasMes) > 0 ? num(aj.gastosFijosMes) / num(aj.horasMes) : 0;
+    var pctGastos = aj.gastosPct === undefined || aj.gastosPct === '' ? 1 : num(aj.gastosPct); // parte de los gastos que se asigna a 3D
+    var gastosFijosHora = num(aj.horasMes) > 0 ? num(aj.gastosFijosMes) * pctGastos / num(aj.horasMes) : 0;
     var gastosFijos = horas * gastosFijosHora;
     var cargoFijo = num(aj.cargoFijo);
     var costoLote = subtotal + reserva + manual + diseno + embalaje + accesorios + otros + gastosFijos + cargoFijo;
