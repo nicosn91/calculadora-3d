@@ -281,9 +281,10 @@
     var a = cfg.ajustes;
     $('ajElectricidad').value = a.electricidad; $('ajManual').value = a.trabajoManual; $('ajDiseno').value = a.diseno;
     $('ajGastos').value = a.gastosFijosMes; $('ajHoras').value = a.horasMes; $('ajCargo').value = a.cargoFijo;
+    $('ajGastoHora').textContent = $$(Number(a.horasMes) > 0 ? Number(a.gastosFijosMes) / Number(a.horasMes) : 0);
     $('ajMetodo').value = a.metodo; $('ajGanancia').value = r2(a.ganancia * 100);
     $('ajImpresoras').innerHTML = cfg.impresoras.map(function (p) {
-      return '<tr><td>' + esc(p.nombre) + '</td>' + cel('iConsumo', p.consumo) + cel('iValor', p.valor) + cel('iResidual', p.residual) + cel('iVida', p.vida) + cel('iMant', p.mantenimiento) + '</tr>';
+      return '<tr><td>' + esc(p.nombre) + '</td>' + cel('iConsumo', p.consumo) + cel('iValor', p.valor) + cel('iResidual', p.residual) + cel('iVida', p.vida) + cel('iMant', p.mantenimiento) + '<td>' + $$(Number(p.vida) > 0 ? (Number(p.valor) - Number(p.residual)) / Number(p.vida) : 0) + '</td></tr>';
     }).join('');
     $('ajMateriales').innerHTML = cfg.materiales.map(function (m) {
       return '<tr><td>' + esc(m.nombre) + '</td>' + cel('mRecargo', r2(m.recargo * 100)) + cel('mDesgaste', r2(m.desgaste * 100)) + '</tr>';
