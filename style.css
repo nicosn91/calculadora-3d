@@ -15,7 +15,8 @@ h2 { font-size: 15px; margin: 18px 0 8px; color: #1f3a5f; text-transform: upperc
 label { display: block; font-size: 13px; color: #4a5a6b; margin: 8px 0; flex: 1; }
 input, select { display: block; width: 100%; margin-top: 3px; padding: 8px 10px; border: 1px solid #c8d1dc; border-radius: 6px; font-size: 14px; background: #fff; }
 input:focus, select:focus { outline: 2px solid #4f8ad8; border-color: #4f8ad8; }
-.fila { display: flex; gap: 12px; }
+.fila { display: flex; gap: 12px; flex-wrap: wrap; }
+.fila > label { min-width: 150px; }
 table { border-collapse: collapse; width: 100%; font-size: 13px; }
 .colores th, .colores td { padding: 3px; text-align: left; font-weight: 500; color: #4a5a6b; }
 .colores input { margin: 0; }
@@ -61,3 +62,7 @@ button { font-family: inherit; }
 body.empleado .soloAdmin{display:none !important}
 .bloqueo{max-width:360px}
 .check{display:flex;align-items:center;gap:8px}
+
+input.grande{font-size:20px;padding:12px 14px;letter-spacing:4px}
+.bloqueo{max-width:420px}
+.modalCaja input,.modalCaja select{min-height:40px}

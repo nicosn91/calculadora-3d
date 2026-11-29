@@ -7,7 +7,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <meta name="theme-color" content="#1f3a5f">
-  <link rel="stylesheet" href="style.css?v=10">
+  <link rel="stylesheet" href="style.css?v=11">
 </head>
 <body>
   <header>
@@ -92,7 +92,8 @@
       <div class="barra"><h2>Ajustes</h2><button id="ajRecargar">Releer de la planilla</button></div>
       <div id="ajBloqueo" class="bloqueo">
         <h3>Ingresá el PIN de administrador</h3>
-        <div class="fila"><label>PIN <input id="ajPin" type="password" inputmode="numeric" autocomplete="off"></label><button id="ajEntrar" class="principal">Entrar</button></div>
+        <label>PIN <input id="ajPin" type="password" inputmode="numeric" autocomplete="off" class="grande" placeholder="PIN"></label>
+        <button id="ajEntrar" class="principal">Entrar</button>
         <p id="msgPin" class="msg"></p>
       </div>
       <div id="ajContenido" hidden>
@@ -151,17 +152,13 @@
           <label>Presupuesto N.° <input id="pNumero"></label>
           <label>Contacto <input id="pContacto"></label>
         </div>
+        <label>Color <input id="pColor"></label>
+        <label>Medidas (como las muestra el slicer)</label>
         <div class="fila">
-          <label>Color <input id="pColor"></label>
-          <div>
-            <label>Medidas (como las muestra el slicer)</label>
-            <div class="fila">
-              <label>Ancho (X) <input id="pAncho" type="number" min="0" step="any"></label>
-              <label>Profundidad (Y) <input id="pProf" type="number" min="0" step="any"></label>
-              <label>Alto (Z) <input id="pAlto" type="number" min="0" step="any"></label>
-              <label>Unidad <select id="pUnidad"><option value="mm">mm</option><option value="cm">cm</option></select></label>
-            </div>
-          </div>
+          <label>Ancho (X) <input id="pAncho" type="number" min="0" step="any"></label>
+          <label>Profundidad (Y) <input id="pProf" type="number" min="0" step="any"></label>
+          <label>Alto (Z) <input id="pAlto" type="number" min="0" step="any"></label>
+          <label>Unidad <select id="pUnidad"><option value="mm">mm</option><option value="cm">cm</option></select></label>
         </div>
         <label>Detalle y personalización <textarea id="pDetalle" rows="3"></textarea></label>
         <div class="fila">
@@ -211,12 +208,12 @@
       <label class="check"><input id="modoEmpleado" type="checkbox"> Modo empleado</label>
       <p id="msgModo" class="msg"></p>
       <h2 style="margin-top:24px">Actualizar la app</h2>
-      <p>Si no ves los cambios nuevos, tocá este botón: borra la copia guardada y recarga. Versión 10.</p>
+      <p>Si no ves los cambios nuevos, tocá este botón: borra la copia guardada y recarga. Versión 11.</p>
       <button id="actualizarApp" type="button">Buscar actualización</button>
     </section>
   </main>
 
-  <script src="calc.js?v=10"></script>
-  <script src="app.js?v=10"></script>
+  <script src="calc.js?v=11"></script>
+  <script src="app.js?v=11"></script>
 </body>
 </html>
