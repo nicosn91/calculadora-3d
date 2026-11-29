@@ -302,6 +302,7 @@
     $('ajMateriales').innerHTML = cfg.materiales.map(function (m) {
       return '<tr><td>' + esc(m.nombre) + '</td>' + cel('mRecargo', r2(m.recargo * 100)) + cel('mDesgaste', r2(m.desgaste * 100)) + '</tr>';
     }).join('');
+    totalesGastos();
     msg('msgAjustes', '');
   }
   function totalesGastos() {
