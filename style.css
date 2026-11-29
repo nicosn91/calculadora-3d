@@ -50,8 +50,9 @@ button { font-family: inherit; }
   body.imprimiendoPres > *:not(.docPres):not(script){display:none !important}
   body.imprimiendoPres .docPres,body.imprimiendoPres .docPres[hidden]{display:block !important;font-family:Arial,sans-serif;color:#1c2b3a;padding:10mm}
   .docPres .cab{display:flex;justify-content:space-between;align-items:center}.docPres .logoPres{max-height:28mm;max-width:80mm}.docPres .tit{font-weight:bold;font-size:15px;letter-spacing:1px}.docPres .linea{border-bottom:2px solid #E86F00;margin:8px 0 14px}
-  .docPres h3{background:#1c2b3a;color:#fff;padding:6px 8px;margin:14px 0 6px;font-size:13px}
-  .docPres h3.total{background:#dbe9f3;color:#1c2b3a;font-size:16px}
+  .docPres h3{color:#1c2b3a;border-bottom:2px solid #1c2b3a;padding:4px 0;margin:16px 0 6px;font-size:13px;text-transform:uppercase}
+  .docPres h3.total{border:0;font-size:16px;text-transform:none;padding:8px 0}
+  .docPres *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .docPres table{width:100%;border-collapse:collapse}.docPres td,.docPres th{padding:5px 8px;border-bottom:1px solid #ddd;text-align:left;font-size:13px}
   .docPres .et{width:35%;font-weight:bold}.docPres .items th{background:#eef2f6}
   .docPres .detallePres{min-height:50px;font-size:13px}

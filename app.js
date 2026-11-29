@@ -269,6 +269,12 @@
       recalcular();
     });
     iniciarNegocio();
+    $('actualizarApp').addEventListener('click', function () {
+      var p = [];
+      if (navigator.serviceWorker) p.push(navigator.serviceWorker.getRegistrations().then(function (rs) { return Promise.all(rs.map(function (r) { return r.unregister(); })); }));
+      if (window.caches) p.push(caches.keys().then(function (ks) { return Promise.all(ks.map(function (k) { return caches.delete(k); })); }));
+      Promise.all(p).then(function () { location.reload(); });
+    });
     $('guardar').addEventListener('click', guardarCotizacion);
     $('filasHistorial').addEventListener('click', function (e) {
       var b = e.target.closest('.btnPdf'); if (b) abrirPresupuesto(filasCache[Number(b.dataset.i)]);
