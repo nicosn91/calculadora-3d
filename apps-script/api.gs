@@ -1,6 +1,8 @@
 // Entrada para la app. Se agrega al script de la planilla (Extensiones → Apps Script).
 // IMPORTANTE: cambiá API_TOKEN por una clave larga y propia. No la subas a GitHub.
 var API_TOKEN = 'CAMBIAR-POR-UNA-CLAVE-LARGA';
+// PIN de administrador: protege el cambio de Ajustes. Cambialo por el tuyo.
+var ADMIN_PIN = 'CAMBIAR-PIN';
 
 function respuesta_(obj) {
   return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
@@ -24,7 +26,8 @@ function doPost(e) {
     var d = JSON.parse(e.postData.contents);
     if (d.token !== API_TOKEN) return respuesta_({ ok: false, error: 'token' });
     if (d.action === 'guardar') return respuesta_({ ok: true, fila: guardarFila_(d.fila) });
-    if (d.action === 'guardarConfig') { guardarConfig_(d.config); return respuesta_({ ok: true, config: leerConfig_() }); }
+    if (d.action === 'verificarPin') { pinOk_(d.pin); return respuesta_({ ok: true }); }
+    if (d.action === 'guardarConfig') { pinOk_(d.pin); guardarConfig_(d.config); return respuesta_({ ok: true, config: leerConfig_() }); }
     return respuesta_({ ok: false, error: 'accion' });
   } catch (err) {
     return respuesta_({ ok: false, error: String(err) });
@@ -114,4 +117,16 @@ function guardarConfig_(cfg) {
   aj.getRange('C16').setValue(a.metodo);
   if (imp.length) aj.getRange(2, 9, imp.length, 5).setValues(imp);
   if (mat.length) aj.getRange(6, 9, mat.length, 2).setValues(mat);
+}
+
+// Verifica el PIN. Después de 5 fallos seguidos bloquea 15 minutos.
+function pinOk_(pin) {
+  var cache = CacheService.getScriptCache();
+  var fallos = Number(cache.get('pinFallos') || 0);
+  if (fallos >= 5) throw new Error('Demasiados intentos. Probá de nuevo en 15 minutos.');
+  if (String(pin) !== ADMIN_PIN) {
+    cache.put('pinFallos', String(fallos + 1), 900);
+    throw new Error('PIN incorrecto');
+  }
+  cache.remove('pinFallos');
 }

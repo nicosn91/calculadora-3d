@@ -57,3 +57,7 @@ button { font-family: inherit; }
   .docPres .et{width:35%;font-weight:bold}.docPres .items th{background:#eef2f6}
   .docPres .detallePres{min-height:50px;font-size:13px}
 }
+
+body.empleado .soloAdmin{display:none !important}
+.bloqueo{max-width:360px}
+.check{display:flex;align-items:center;gap:8px}

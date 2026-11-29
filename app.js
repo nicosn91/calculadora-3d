@@ -180,8 +180,8 @@
     api('historial', '&limit=100').then(function (d) {
       $('filasHistorial').innerHTML = (filasCache = d.filas).map(function (f, i) {
         return '<tr><td>' + fechaCorta(f.fecha) + '</td><td>' + esc(f.cliente) + '</td><td>' + esc(f.producto) + '</td><td>' + esc(f.unidades) +
-          '</td><td>' + esc(f.impresora) + '</td><td>' + esc(f.filamento) + '</td><td>' + $$(Number(f.costo)) + '</td><td>' + $$(Number(f.venta)) +
-          '</td><td>' + (f.ganancia === '' ? '-' : $$(Number(f.ganancia))) + '</td><td>' + esc(f.notas) + '</td><td><button class="btnPdf" data-i="' + i + '">PDF</button></td></tr>';
+          '</td><td>' + esc(f.impresora) + '</td><td>' + esc(f.filamento) + '</td><td class="soloAdmin">' + $$(Number(f.costo)) + '</td><td>' + $$(Number(f.venta)) +
+          '</td><td class="soloAdmin">' + (f.ganancia === '' ? '-' : $$(Number(f.ganancia))) + '</td><td>' + esc(f.notas) + '</td><td><button class="btnPdf" data-i="' + i + '">PDF</button></td></tr>';
       }).join('');
       msg('msgHistorial', d.filas.length ? '' : 'Todavía no hay cotizaciones guardadas.');
     }).catch(function (e) { msg('msgHistorial', e.message, 'error'); });
@@ -259,6 +259,23 @@
   // ---------- ajustes (se guardan en la planilla) ----------
   function cel(clase, v, paso) { return '<td><input class="' + clase + '" type="number" min="0" step="' + (paso || 'any') + '" value="' + esc(v) + '"></td>'; }
   function r2(x) { return Math.round(Number(x) * 1e6) / 1e6; }
+  var pinAdmin = '';
+  function abrirAjustes() {
+    $('ajBloqueo').hidden = !!pinAdmin;
+    $('ajContenido').hidden = !pinAdmin;
+    $('ajPin').value = '';
+    msg('msgPin', '');
+    if (pinAdmin) llenarAjustes();
+  }
+  function entrarAjustes() {
+    var pin = $('ajPin').value.trim();
+    if (!pin) return;
+    $('ajEntrar').disabled = true;
+    postApi('verificarPin', { pin: pin }).then(function () {
+      pinAdmin = pin; abrirAjustes();
+    }).catch(function (e) { msg('msgPin', e.message, 'error'); })
+      .then(function () { $('ajEntrar').disabled = false; });
+  }
   function llenarAjustes() {
     if (!cfg) return;
     var a = cfg.ajustes;
@@ -293,12 +310,13 @@
   function guardarAjustes() {
     $('ajGuardar').disabled = true;
     msg('msgAjustes', 'Guardando…');
-    postApi('guardarConfig', { config: leerAjustes() }).then(function (d) {
+    postApi('guardarConfig', { config: leerAjustes(), pin: pinAdmin }).then(function (d) {
       cfg = d.config; guardar('cfgCache', JSON.stringify(cfg));
       armarCampos(); llenarAjustes();
       msg('msgAjustes', 'Guardado en la planilla.', 'ok');
     }).catch(function (e) {
       msg('msgAjustes', 'No se pudo guardar: ' + e.message, 'error');
+      if (/PIN|intentos/.test(e.message)) { pinAdmin = ''; abrirAjustes(); msg('msgPin', e.message, 'error'); }
     }).then(function () { $('ajGuardar').disabled = false; });
   }
 
@@ -309,7 +327,8 @@
       b.classList.toggle('activa', b.dataset.tab === t);
     });
     if (t === 'historial') cargarHistorial();
-    if (t === 'ajustes') llenarAjustes();
+    if (t !== 'ajustes') pinAdmin = '';
+    if (t === 'ajustes') abrirAjustes();
   }
 
   // ---------- arranque ----------
@@ -324,6 +343,22 @@
     });
     iniciarNegocio();
     $('ajGuardar').addEventListener('click', guardarAjustes);
+    $('ajEntrar').addEventListener('click', entrarAjustes);
+    $('ajPin').addEventListener('keydown', function (e) { if (e.key === 'Enter') entrarAjustes(); });
+    // modo empleado: oculta costos y ganancia; para sacarlo hace falta el PIN
+    document.body.classList.toggle('empleado', leer('modoEmpleado') === '1');
+    $('modoEmpleado').checked = leer('modoEmpleado') === '1';
+    $('modoEmpleado').addEventListener('change', function () {
+      if ($('modoEmpleado').checked) {
+        guardar('modoEmpleado', '1'); document.body.classList.add('empleado'); msg('msgModo', 'Modo empleado activado.', 'ok');
+        return;
+      }
+      var pin = window.prompt('PIN de administrador para salir del modo empleado:');
+      if (!pin) { $('modoEmpleado').checked = true; return; }
+      postApi('verificarPin', { pin: pin.trim() }).then(function () {
+        guardar('modoEmpleado', '0'); document.body.classList.remove('empleado'); msg('msgModo', 'Modo empleado desactivado.', 'ok');
+      }).catch(function (e) { $('modoEmpleado').checked = true; msg('msgModo', e.message, 'error'); });
+    });
     $('ajRecargar').addEventListener('click', function () { cargarConfig().then(llenarAjustes); });
     $('actualizarApp').addEventListener('click', function () {
       var p = [];

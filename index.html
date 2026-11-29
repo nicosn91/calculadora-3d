@@ -7,7 +7,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <meta name="theme-color" content="#1f3a5f">
-  <link rel="stylesheet" href="style.css?v=8">
+  <link rel="stylesheet" href="style.css?v=9">
 </head>
 <body>
   <header>
@@ -73,11 +73,11 @@
           <div class="destacado">
             <div><span>Precio por unidad</span><strong id="r-precio">-</strong></div>
             <div><span>Venta total</span><strong id="r-venta">-</strong></div>
-            <div><span>Ganancia</span><strong id="r-ganancia">-</strong></div>
-            <div><span>Margen sobre venta</span><strong id="r-margen">-</strong></div>
+            <div class="soloAdmin"><span>Ganancia</span><strong id="r-ganancia">-</strong></div>
+            <div class="soloAdmin"><span>Margen sobre venta</span><strong id="r-margen">-</strong></div>
           </div>
           <div id="aviso" class="aviso" hidden></div>
-          <table class="detalle">
+          <table class="detalle soloAdmin">
             <tbody id="detalle"></tbody>
           </table>
           <label>Notas <input id="notas" placeholder="Opcional"></label>
@@ -90,6 +90,12 @@
 
     <section id="tab-ajustes" hidden>
       <div class="barra"><h2>Ajustes</h2><button id="ajRecargar">Releer de la planilla</button></div>
+      <div id="ajBloqueo" class="bloqueo">
+        <h3>Ingresá el PIN de administrador</h3>
+        <div class="fila"><label>PIN <input id="ajPin" type="password" inputmode="numeric" autocomplete="off"></label><button id="ajEntrar" class="principal">Entrar</button></div>
+        <p id="msgPin" class="msg"></p>
+      </div>
+      <div id="ajContenido" hidden>
       <p>Lo que cambies acá se guarda en la hoja Ajustes de la planilla, y al revés.</p>
       <h3>Valores generales</h3>
       <div class="fila">
@@ -117,6 +123,7 @@
       <p class="msg">Acá se pueden cambiar los valores de las impresoras y materiales que ya existen. Para agregar o sacar una, hay que hacerlo en la planilla.</p>
       <button id="ajGuardar" class="principal">Guardar en la planilla</button>
       <p id="msgAjustes" class="msg"></p>
+      </div>
     </section>
 
     <section id="tab-historial" hidden>
@@ -127,7 +134,7 @@
       <div class="tablaScroll">
         <table class="historial">
           <thead>
-            <tr><th>Fecha</th><th>Cliente</th><th>Producto</th><th>Unid.</th><th>Impresora</th><th>Filamento</th><th>Costo</th><th>Venta</th><th>Ganancia</th><th>Notas</th><th></th></tr>
+            <tr><th>Fecha</th><th>Cliente</th><th>Producto</th><th>Unid.</th><th>Impresora</th><th>Filamento</th><th class="soloAdmin">Costo</th><th>Venta</th><th class="soloAdmin">Ganancia</th><th>Notas</th><th></th></tr>
           </thead>
           <tbody id="filasHistorial"></tbody>
         </table>
@@ -199,13 +206,17 @@
         </div>
       </div>
       <p id="msgNegocio" class="msg"></p>
+      <h2 style="margin-top:24px">Modo empleado</h2>
+      <p>Oculta los costos y la ganancia, y deja a la vista solo el precio. Para sacarlo hace falta el PIN de administrador.</p>
+      <label class="check"><input id="modoEmpleado" type="checkbox"> Modo empleado</label>
+      <p id="msgModo" class="msg"></p>
       <h2 style="margin-top:24px">Actualizar la app</h2>
-      <p>Si no ves los cambios nuevos, tocá este botón: borra la copia guardada y recarga. Versión 8.</p>
+      <p>Si no ves los cambios nuevos, tocá este botón: borra la copia guardada y recarga. Versión 9.</p>
       <button id="actualizarApp" type="button">Buscar actualización</button>
     </section>
   </main>
 
-  <script src="calc.js?v=8"></script>
-  <script src="app.js?v=8"></script>
+  <script src="calc.js?v=9"></script>
+  <script src="app.js?v=9"></script>
 </body>
 </html>
