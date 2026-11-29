@@ -198,11 +198,10 @@
     Array.prototype.forEach.call(document.querySelectorAll('nav button'), function (b) {
       b.addEventListener('click', function () { mostrarTab(b.dataset.tab); });
     });
-    document.querySelectorAll('#tab-cotizar input, #tab-cotizar select').forEach(function (el) {
-      el.addEventListener('input', function () {
-        if (el.id === 'porcentaje') el.dataset.tocado = '1';
-        recalcular();
-      });
+    // delegación: también vale para las filas de colores, que se crean después
+    $('tab-cotizar').addEventListener('input', function (e) {
+      if (e.target.id === 'porcentaje') e.target.dataset.tocado = '1';
+      recalcular();
     });
     $('guardar').addEventListener('click', guardarCotizacion);
     $('recargar').addEventListener('click', cargarHistorial);
