@@ -54,7 +54,8 @@ function leerConfig_() {
       ganancia: aj.getRange('C17').getValue()
     },
     impresoras: imp,
-    materiales: mat
+    materiales: mat,
+    gastos: aj.getRange('H13:I17').getValues().map(function (r) { return { nombre: r[0], monto: r[1] }; })
   };
 }
 
@@ -102,7 +103,7 @@ function num_(v, nombre) {
 function guardarConfig_(cfg) {
   var aj = SpreadsheetApp.getActive().getSheetByName('Ajustes');
   var a = cfg.ajustes || {};
-  var celdas = { electricidad: 'C5', trabajoManual: 'C11', diseno: 'C12', gastosFijosMes: 'C13', horasMes: 'C14', cargoFijo: 'C15', ganancia: 'C17' };
+  var celdas = { electricidad: 'C5', trabajoManual: 'C11', diseno: 'C12', horasMes: 'C14', cargoFijo: 'C15', ganancia: 'C17' };
   var vals = {};
   Object.keys(celdas).forEach(function (k) { vals[k] = num_(a[k], k); });
   if (a.metodo !== 'Recargo sobre costo' && a.metodo !== 'Margen sobre venta') throw new Error('Método inválido');
@@ -113,6 +114,9 @@ function guardarConfig_(cfg) {
   var nImp = aj.getRange('H2:H3').getValues().filter(function (r) { return r[0] !== ''; }).length;
   var nMat = aj.getRange('H6:H10').getValues().filter(function (r) { return r[0] !== ''; }).length;
   if (imp.length !== nImp || mat.length !== nMat) throw new Error('La cantidad de impresoras o materiales no coincide con la planilla');
+  var gas = (cfg.gastos || []).map(function (g) { return [num_(g.monto, 'gasto')]; });
+  if (gas.length && gas.length !== 5) throw new Error('Los gastos fijos no coinciden con la planilla');
+  if (gas.length) aj.getRange(13, 9, 5, 1).setValues(gas); // C13 es una suma de estas celdas
   Object.keys(celdas).forEach(function (k) { aj.getRange(celdas[k]).setValue(vals[k]); });
   aj.getRange('C16').setValue(a.metodo);
   if (imp.length) aj.getRange(2, 9, imp.length, 5).setValues(imp);
