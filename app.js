@@ -233,7 +233,7 @@
       '<h3 class="total">TOTAL EN PESOS: ' + $$(total) + '</h3>' +
       (sena > 0 ? '<table class="datos">' + fl('Seña acordada', sena + ' %') + fl('Importe de la seña', $$(importeSena)) + fl('Saldo a abonar', $$(total - importeSena)) + '</table>' : '') +
       '<h3>Condiciones del presupuesto</h3><table class="datos">' + fl('Plazo de entrega', $('pPlazo').value) + fl('Validez hasta', val) +
-      fl('Forma de pago', $('pPago').value) + fl('Retiro / envío', $('pRetiro').value) + fl('Contacto Cúbica', $('pContactoCubica').value) + '</table>';
+      fl('Forma de pago', $('pPago').value) + fl('Retiro / envío', $('pRetiro').value) + fl('Contacto ' + nombreNegocio(), $('pContactoCubica').value) + '</table>';
     $('dlgPres').hidden = true;
     document.title = 'Presupuesto ' + ($('pNumero').value || '') + ' ' + (f.cliente || '');
     document.body.classList.add('imprimiendoPres');
