@@ -172,16 +172,74 @@
   }
   function esc(s) { return String(s === undefined || s === null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 
+  var filasCache = [], presFila = null;
   function cargarHistorial() {
     msg('msgHistorial', 'Cargando…');
     api('historial', '&limit=100').then(function (d) {
-      $('filasHistorial').innerHTML = d.filas.map(function (f) {
+      $('filasHistorial').innerHTML = (filasCache = d.filas).map(function (f, i) {
         return '<tr><td>' + fechaCorta(f.fecha) + '</td><td>' + esc(f.cliente) + '</td><td>' + esc(f.producto) + '</td><td>' + esc(f.unidades) +
           '</td><td>' + esc(f.impresora) + '</td><td>' + esc(f.filamento) + '</td><td>' + $$(Number(f.costo)) + '</td><td>' + $$(Number(f.venta)) +
-          '</td><td>' + (f.ganancia === '' ? '-' : $$(Number(f.ganancia))) + '</td><td>' + esc(f.notas) + '</td></tr>';
+          '</td><td>' + (f.ganancia === '' ? '-' : $$(Number(f.ganancia))) + '</td><td>' + esc(f.notas) + '</td><td><button class="btnPdf" data-i="' + i + '">PDF</button></td></tr>';
       }).join('');
       msg('msgHistorial', d.filas.length ? '' : 'Todavía no hay cotizaciones guardadas.');
     }).catch(function (e) { msg('msgHistorial', e.message, 'error'); });
+  }
+
+
+  // ---------- negocio (nombre y logo del presupuesto) ----------
+  function nombreNegocio() { return leer('nombreNegocio') || 'Lita Pack & 3D'; }
+  function cargarNegocio() {
+    $('nombreNegocio').value = nombreNegocio();
+    $('logoVista').src = leer('logoNegocio') || 'logo.svg';
+  }
+  function iniciarNegocio() {
+    cargarNegocio();
+    $('nombreNegocio').addEventListener('input', function () { guardar('nombreNegocio', $('nombreNegocio').value.trim()); });
+    $('logoArchivo').addEventListener('change', function () {
+      var f = $('logoArchivo').files[0]; if (!f) return;
+      if (f.size > 1500000) { msg('msgNegocio', 'El logo pesa demasiado (máx. 1,5 MB).', 'error'); return; }
+      var rd = new FileReader();
+      rd.onload = function () { guardar('logoNegocio', rd.result); cargarNegocio(); msg('msgNegocio', 'Logo actualizado.', 'ok'); };
+      rd.readAsDataURL(f);
+    });
+    $('logoQuitar').addEventListener('click', function () { guardar('logoNegocio', ''); cargarNegocio(); msg('msgNegocio', 'Se volvió al logo original.', 'ok'); });
+  }
+
+  // ---------- presupuesto en PDF ----------
+  function abrirPresupuesto(f) {
+    presFila = f;
+    $('presResumen').textContent = (f.cliente || 'Sin cliente') + ' · ' + (f.producto || 'Sin producto') + ' · ' + f.unidades + ' u. · ' + $$(Number(f.venta));
+    $('pDetalle').value = f.notas || '';
+    var v = new Date(); v.setDate(v.getDate() + 7);
+    if (!$('pValidez').value) $('pValidez').value = v.toISOString().slice(0, 10);
+    $('dlgPres').hidden = false;
+  }
+  function generarPresupuesto() {
+    var f = presFila, u = Number(f.unidades) || 1, venta = Number(f.venta) || 0;
+    var envio = Number($('pEnvio').value) || 0, desc = Number($('pDescuento').value) || 0, sena = Number($('pSena').value) || 0;
+    var total = venta + envio - desc, importeSena = total * sena / 100;
+    var val = $('pValidez').value ? new Date($('pValidez').value + 'T12:00:00').toLocaleDateString('es-AR') : '';
+    function fl(t, v) { return '<tr><td class="et">' + t + '</td><td>' + esc(v) + '</td></tr>'; }
+    $('docPres').innerHTML =
+      '<div class="cab"><img class="logoPres" src="' + (leer('logoNegocio') || 'logo.svg') + '" alt="' + esc(nombreNegocio()) + '"><div class="tit">PRESUPUESTO</div></div><div class="linea"></div>' +
+      '<table class="datos">' + fl('Presupuesto N.°', $('pNumero').value) + fl('Fecha', new Date().toLocaleDateString('es-AR')) +
+      fl('Cliente', f.cliente) + fl('Contacto', $('pContacto').value) + fl('Producto', f.producto) +
+      fl('Material', f.filamento) + fl('Color', $('pColor').value) + fl('Medidas', $('pMedidas').value) + '</table>' +
+      '<h3>Detalle y personalización</h3><p class="detallePres">' + esc($('pDetalle').value).replace(/\n/g, '<br>') + '</p>' +
+      '<table class="items"><thead><tr><th>Producto</th><th>Cantidad</th><th>Precio unitario</th><th>Subtotal</th></tr></thead><tbody>' +
+      '<tr><td>' + esc(f.producto) + '</td><td>' + u + '</td><td>' + $$(venta / u) + '</td><td>' + $$(venta) + '</td></tr>' +
+      '<tr><td colspan="3">Envío / entrega</td><td>' + $$(envio) + '</td></tr>' +
+      '<tr><td colspan="3">Descuento</td><td>- ' + $$(desc) + '</td></tr></tbody></table>' +
+      '<h3 class="total">TOTAL EN PESOS: ' + $$(total) + '</h3>' +
+      (sena > 0 ? '<table class="datos">' + fl('Seña acordada', sena + ' %') + fl('Importe de la seña', $$(importeSena)) + fl('Saldo a abonar', $$(total - importeSena)) + '</table>' : '') +
+      '<h3>Condiciones del presupuesto</h3><table class="datos">' + fl('Plazo de entrega', $('pPlazo').value) + fl('Validez hasta', val) +
+      fl('Forma de pago', $('pPago').value) + fl('Retiro / envío', $('pRetiro').value) + fl('Contacto Cúbica', $('pContactoCubica').value) + '</table>';
+    $('dlgPres').hidden = true;
+    document.title = 'Presupuesto ' + ($('pNumero').value || '') + ' ' + (f.cliente || '');
+    document.body.classList.add('imprimiendoPres');
+    window.print();
+    document.body.classList.remove('imprimiendoPres');
+    document.title = 'Calculadora 3D';
   }
 
   // ---------- pestañas ----------
@@ -203,7 +261,13 @@
       if (e.target.id === 'porcentaje') e.target.dataset.tocado = '1';
       recalcular();
     });
+    iniciarNegocio();
     $('guardar').addEventListener('click', guardarCotizacion);
+    $('filasHistorial').addEventListener('click', function (e) {
+      var b = e.target.closest('.btnPdf'); if (b) abrirPresupuesto(filasCache[Number(b.dataset.i)]);
+    });
+    $('pGenerar').addEventListener('click', generarPresupuesto);
+    $('pCerrar').addEventListener('click', function () { $('dlgPres').hidden = true; });
     $('recargar').addEventListener('click', cargarHistorial);
     $('apiUrl').value = leer('apiUrl');
     $('apiToken').value = leer('apiToken');

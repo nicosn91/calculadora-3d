@@ -1,7 +1,7 @@
 // Guarda los archivos de la app para que abra aunque no haya internet.
 // Las llamadas a la planilla (script.google.com) nunca se guardan.
-var CACHE = 'calculadora-3d-v2';
-var ARCHIVOS = ['./', 'index.html', 'style.css', 'calc.js', 'app.js', 'manifest.webmanifest', 'icon.svg'];
+var CACHE = 'calculadora-3d-v3';
+var ARCHIVOS = ['./', 'index.html', 'style.css', 'calc.js', 'app.js', 'manifest.webmanifest', 'icon.svg', 'logo.svg'];
 
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(ARCHIVOS); }));

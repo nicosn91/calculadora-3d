@@ -7,7 +7,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <meta name="theme-color" content="#1f3a5f">
-  <link rel="stylesheet" href="style.css?v=2">
+  <link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
   <header>
@@ -94,13 +94,50 @@
       <div class="tablaScroll">
         <table class="historial">
           <thead>
-            <tr><th>Fecha</th><th>Cliente</th><th>Producto</th><th>Unid.</th><th>Impresora</th><th>Filamento</th><th>Costo</th><th>Venta</th><th>Ganancia</th><th>Notas</th></tr>
+            <tr><th>Fecha</th><th>Cliente</th><th>Producto</th><th>Unid.</th><th>Impresora</th><th>Filamento</th><th>Costo</th><th>Venta</th><th>Ganancia</th><th>Notas</th><th></th></tr>
           </thead>
           <tbody id="filasHistorial"></tbody>
         </table>
       </div>
       <p id="msgHistorial" class="msg"></p>
     </section>
+
+
+    <div id="dlgPres" class="modal" hidden>
+      <div class="modalCaja">
+        <h2>Presupuesto en PDF</h2>
+        <p id="presResumen" class="msg"></p>
+        <div class="fila">
+          <label>Presupuesto N.° <input id="pNumero"></label>
+          <label>Contacto <input id="pContacto"></label>
+        </div>
+        <div class="fila">
+          <label>Color <input id="pColor"></label>
+          <label>Medidas <input id="pMedidas"></label>
+        </div>
+        <label>Detalle y personalización <textarea id="pDetalle" rows="3"></textarea></label>
+        <div class="fila">
+          <label>Envío / entrega ($) <input id="pEnvio" type="number" min="0" step="any" value="0"></label>
+          <label>Descuento ($) <input id="pDescuento" type="number" min="0" step="any" value="0"></label>
+          <label>Seña acordada (%) <input id="pSena" type="number" min="0" step="any" value="0"></label>
+        </div>
+        <div class="fila">
+          <label>Plazo de entrega <input id="pPlazo"></label>
+          <label>Validez hasta <input id="pValidez" type="date"></label>
+        </div>
+        <div class="fila">
+          <label>Forma de pago <input id="pPago" value="Efectivo - Transferencia"></label>
+          <label>Retiro / envío <input id="pRetiro"></label>
+        </div>
+        <label>Contacto Cúbica <input id="pContactoCubica"></label>
+        <div class="fila">
+          <button id="pGenerar" class="principal">Generar PDF</button>
+          <button id="pCerrar">Cancelar</button>
+        </div>
+        <p class="msg">Se abre la ventana de impresión: elegí "Guardar como PDF".</p>
+      </div>
+    </div>
+    <div id="docPres" class="docPres" hidden></div>
 
     <section id="tab-conexion" hidden>
       <h2>Conexión con la planilla</h2>
@@ -109,10 +146,22 @@
       <label>Clave <input id="apiToken" type="password" autocomplete="off"></label>
       <button id="probar" class="principal">Guardar y probar</button>
       <p id="msgConexion" class="msg"></p>
+    
+      <h2 style="margin-top:24px">Negocio (para el presupuesto)</h2>
+      <p>El nombre y el logo que salen en el PDF. Si cambia el nombre, cargá acá el logo nuevo. Se guarda solo en esta computadora.</p>
+      <label>Nombre del negocio <input id="nombreNegocio"></label>
+      <div class="fila">
+        <img id="logoVista" alt="Logo" style="max-height:80px;max-width:240px">
+        <div>
+          <label>Cambiar logo (PNG, JPG o SVG) <input id="logoArchivo" type="file" accept="image/*"></label>
+          <button id="logoQuitar" type="button">Volver al logo original</button>
+        </div>
+      </div>
+      <p id="msgNegocio" class="msg"></p>
     </section>
   </main>
 
-  <script src="calc.js?v=2"></script>
-  <script src="app.js?v=2"></script>
+  <script src="calc.js?v=3"></script>
+  <script src="app.js?v=3"></script>
 </body>
 </html>
