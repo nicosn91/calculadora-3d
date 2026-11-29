@@ -36,10 +36,10 @@ function doPost(e) {
 
 function leerConfig_() {
   var aj = SpreadsheetApp.getActive().getSheetByName('Ajustes');
-  var imp = aj.getRange('H2:N3').getValues().filter(function (r) { return r[0] !== ''; }).map(function (r) {
+  var imp = aj.getRange('H2:N6').getValues().filter(function (r) { return r[0] !== ''; }).map(function (r) {
     return { nombre: r[0], consumo: r[1], valor: r[2], residual: r[3], vida: r[4], mantenimiento: r[5], cantidad: r[6] };
   });
-  var mat = aj.getRange('H6:J10').getValues().filter(function (r) { return r[0] !== ''; }).map(function (r) {
+  var mat = aj.getRange('H9:J13').getValues().filter(function (r) { return r[0] !== ''; }).map(function (r) {
     return { nombre: r[0], recargo: r[1], desgaste: r[2] };
   });
   return {
@@ -49,17 +49,17 @@ function leerConfig_() {
       diseno: aj.getRange('C12').getValue(),
       gastosFijosMes: aj.getRange('C13').getValue(),
       horasMes: aj.getRange('C14').getValue(),
-      horasDia: aj.getRange('I23').getValue(),
-      diasMes: aj.getRange('I24').getValue(),
-      usoPct: aj.getRange('I25').getValue(),
+      horasDia: aj.getRange('I26').getValue(),
+      diasMes: aj.getRange('I27').getValue(),
+      usoPct: aj.getRange('I28').getValue(),
       cargoFijo: aj.getRange('C15').getValue(),
       metodo: aj.getRange('C16').getValue(),
       ganancia: aj.getRange('C17').getValue(),
-      gastosPct: (aj.getRange('I19').getValue() === '' ? 1 : aj.getRange('I19').getValue())
+      gastosPct: (aj.getRange('I22').getValue() === '' ? 1 : aj.getRange('I22').getValue())
     },
     impresoras: imp,
     materiales: mat,
-    gastos: aj.getRange('H13:I17').getValues().map(function (r) { return { nombre: r[0], monto: r[1] }; })
+    gastos: aj.getRange('H16:I20').getValues().map(function (r) { return { nombre: r[0], monto: r[1] }; })
   };
 }
 
@@ -107,7 +107,7 @@ function num_(v, nombre) {
 function guardarConfig_(cfg) {
   var aj = SpreadsheetApp.getActive().getSheetByName('Ajustes');
   var a = cfg.ajustes || {};
-  var celdas = { electricidad: 'C5', trabajoManual: 'C11', diseno: 'C12', horasDia: 'I23', diasMes: 'I24', cargoFijo: 'C15', ganancia: 'C17' };
+  var celdas = { electricidad: 'C5', trabajoManual: 'C11', diseno: 'C12', horasDia: 'I26', diasMes: 'I27', cargoFijo: 'C15', ganancia: 'C17' };
   var vals = {};
   Object.keys(celdas).forEach(function (k) { vals[k] = num_(a[k], k); });
   if (a.metodo !== 'Recargo sobre costo' && a.metodo !== 'Margen sobre venta') throw new Error('Método inválido');
@@ -119,24 +119,24 @@ function guardarConfig_(cfg) {
   if (uso > 1) throw new Error('El porcentaje de uso no puede pasar de 100%');
   if (vals.horasDia > 24) throw new Error('Las horas por día no pueden pasar de 24');
   var mat = (cfg.materiales || []).map(function (m) { return [num_(m.recargo, 'recargo'), num_(m.desgaste, 'desgaste')]; });
-  var nImp = aj.getRange('H2:H3').getValues().filter(function (r) { return r[0] !== ''; }).length;
-  var nMat = aj.getRange('H6:H10').getValues().filter(function (r) { return r[0] !== ''; }).length;
+  var nImp = aj.getRange('H2:H6').getValues().filter(function (r) { return r[0] !== ''; }).length;
+  var nMat = aj.getRange('H9:H13').getValues().filter(function (r) { return r[0] !== ''; }).length;
   if (imp.length !== nImp || mat.length !== nMat) throw new Error('La cantidad de impresoras o materiales no coincide con la planilla');
   var gas = (cfg.gastos || []).map(function (g) { return [num_(g.monto, 'gasto')]; });
   if (gas.length && gas.length !== 5) throw new Error('Los gastos fijos no coinciden con la planilla');
-  if (gas.length) aj.getRange(13, 9, 5, 1).setValues(gas); // C13 es una suma de estas celdas
+  if (gas.length) aj.getRange(16, 9, 5, 1).setValues(gas); // C13 es una suma de estas celdas
   if (a.gastosPct !== undefined) {
     var pct = num_(a.gastosPct, 'porcentaje de gastos');
     if (pct > 1) throw new Error('El porcentaje de gastos no puede pasar de 100%');
-    aj.getRange('I19').setValue(pct);
+    aj.getRange('I22').setValue(pct);
   }
   if (vals.diasMes > 31) throw new Error('Los días por mes no pueden pasar de 31');
   Object.keys(celdas).forEach(function (k) { aj.getRange(celdas[k]).setValue(vals[k]); });
-  aj.getRange('I25').setValue(uso);
+  aj.getRange('I28').setValue(uso);
   if (cant.length) aj.getRange(2, 14, cant.length, 1).setValues(cant); // C14 es una fórmula: cantidad × horas × días × uso
   aj.getRange('C16').setValue(a.metodo);
   if (imp.length) aj.getRange(2, 9, imp.length, 5).setValues(imp);
-  if (mat.length) aj.getRange(6, 9, mat.length, 2).setValues(mat);
+  if (mat.length) aj.getRange(9, 9, mat.length, 2).setValues(mat);
 }
 
 // Verifica el PIN. Después de 5 fallos seguidos bloquea 15 minutos.
