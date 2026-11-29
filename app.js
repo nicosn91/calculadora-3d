@@ -235,11 +235,18 @@
       '<h3>Condiciones del presupuesto</h3><table class="datos">' + fl('Plazo de entrega', $('pPlazo').value) + fl('Validez hasta', val) +
       fl('Forma de pago', $('pPago').value) + fl('Retiro / envío', $('pRetiro').value) + fl('Contacto ' + nombreNegocio(), $('pContactoCubica').value) + '</table>';
     $('dlgPres').hidden = true;
+    var doc = $('docPres');
+    document.body.appendChild(doc);      // directo bajo <body>, para que el CSS de impresión lo muestre
+    doc.hidden = false;
     document.title = 'Presupuesto ' + ($('pNumero').value || '') + ' ' + (f.cliente || '');
     document.body.classList.add('imprimiendoPres');
-    window.print();
-    document.body.classList.remove('imprimiendoPres');
-    document.title = 'Calculadora 3D';
+    var limpiar = function () {
+      document.body.classList.remove('imprimiendoPres');
+      document.title = 'Calculadora 3D';
+      window.removeEventListener('afterprint', limpiar);
+    };
+    window.addEventListener('afterprint', limpiar);
+    setTimeout(function () { window.print(); }, 300);   // deja cargar el logo antes de imprimir
   }
 
   // ---------- pestañas ----------

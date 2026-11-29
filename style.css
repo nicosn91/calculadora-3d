@@ -45,10 +45,10 @@ button { font-family: inherit; }
 .modal[hidden]{display:none}
 .modalCaja{background:#fff;border-radius:10px;padding:18px;max-width:640px;width:100%}
 .modalCaja textarea{width:100%;box-sizing:border-box}
-.docPres{display:none}
+.docPres,.docPres[hidden]{display:none}
 @media print{
   body.imprimiendoPres > *:not(.docPres):not(script){display:none !important}
-  body.imprimiendoPres .docPres{display:block !important;font-family:Arial,sans-serif;color:#1c2b3a;padding:10mm}
+  body.imprimiendoPres .docPres,body.imprimiendoPres .docPres[hidden]{display:block !important;font-family:Arial,sans-serif;color:#1c2b3a;padding:10mm}
   .docPres .cab{display:flex;justify-content:space-between;align-items:center}.docPres .logoPres{max-height:28mm;max-width:80mm}.docPres .tit{font-weight:bold;font-size:15px;letter-spacing:1px}.docPres .linea{border-bottom:2px solid #E86F00;margin:8px 0 14px}
   .docPres h3{background:#1c2b3a;color:#fff;padding:6px 8px;margin:14px 0 6px;font-size:13px}
   .docPres h3.total{background:#dbe9f3;color:#1c2b3a;font-size:16px}
