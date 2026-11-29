@@ -18,7 +18,7 @@
     if (!url || !token) return Promise.reject(new Error('Falta configurar la conexión'));
     var q = '?action=' + encodeURIComponent(accion) + '&token=' + encodeURIComponent(token) + (extra || '');
     return fetch(url + q).then(function (r) { return r.json(); }).then(function (d) {
-      if (!d.ok) throw new Error(d.error === 'token' ? 'La clave no coincide' : (d.error || 'Error'));
+      if (!d.ok) throw new Error(d.error === 'token' ? 'La clave no coincide' : String(d.error || 'Error').replace(/^Error: /, ''));
       return d;
     });
   }
@@ -33,7 +33,7 @@
       headers: { 'Content-Type': 'text/plain;charset=utf-8' }, // evita la verificación previa de CORS
       body: JSON.stringify(Object.assign({ token: token, action: accion }, extra))
     }).then(function (r) { return r.json(); }).then(function (d) {
-      if (!d.ok) throw new Error(d.error === 'token' ? 'La clave no coincide' : (d.error || 'Error'));
+      if (!d.ok) throw new Error(d.error === 'token' ? 'La clave no coincide' : String(d.error || 'Error').replace(/^Error: /, ''));
       return d;
     });
   }
