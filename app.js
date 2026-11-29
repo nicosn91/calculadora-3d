@@ -214,6 +214,11 @@
     if (!$('pValidez').value) $('pValidez').value = v.toISOString().slice(0, 10);
     $('dlgPres').hidden = false;
   }
+  function medidasTexto() {
+    var p = [['Ancho', 'pAncho'], ['Profundidad', 'pProf'], ['Alto', 'pAlto']].filter(function (x) { return $(x[1]).value !== ''; });
+    if (!p.length) return '';
+    return p.map(function (x) { return x[0] + ' ' + $(x[1]).value; }).join(' × ') + ' ' + $('pUnidad').value;
+  }
   function generarPresupuesto() {
     var f = presFila, u = Number(f.unidades) || 1, venta = Number(f.venta) || 0;
     var envio = Number($('pEnvio').value) || 0, desc = Number($('pDescuento').value) || 0, sena = Number($('pSena').value) || 0;
@@ -224,7 +229,7 @@
       '<div class="cab"><img class="logoPres" src="' + (leer('logoNegocio') || 'logo.svg') + '" alt="' + esc(nombreNegocio()) + '"><div class="tit">PRESUPUESTO</div></div><div class="linea"></div>' +
       '<table class="datos">' + fl('Presupuesto N.°', $('pNumero').value) + fl('Fecha', new Date().toLocaleDateString('es-AR')) +
       fl('Cliente', f.cliente) + fl('Contacto', $('pContacto').value) + fl('Producto', f.producto) +
-      fl('Material', f.filamento) + fl('Color', $('pColor').value) + fl('Medidas', $('pMedidas').value) + '</table>' +
+      fl('Material', f.filamento) + fl('Color', $('pColor').value) + fl('Medidas', medidasTexto()) + '</table>' +
       '<h3>Detalle y personalización</h3><p class="detallePres">' + esc($('pDetalle').value).replace(/\n/g, '<br>') + '</p>' +
       '<table class="items"><thead><tr><th>Producto</th><th>Cantidad</th><th>Precio unitario</th><th>Subtotal</th></tr></thead><tbody>' +
       '<tr><td>' + esc(f.producto) + '</td><td>' + u + '</td><td>' + $$(venta / u) + '</td><td>' + $$(venta) + '</td></tr>' +
