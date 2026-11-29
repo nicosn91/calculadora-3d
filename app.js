@@ -289,7 +289,8 @@
     if (!cfg) return;
     var a = cfg.ajustes;
     $('ajElectricidad').value = a.electricidad; $('ajManual').value = a.trabajoManual; $('ajDiseno').value = a.diseno;
-    $('ajHoras').value = a.horasMes; $('ajCargo').value = a.cargoFijo;
+    $('ajCargo').value = a.cargoFijo;
+    $('ajHorasDia').value = a.horasDia; $('ajDiasMes').value = a.diasMes; $('ajUso').value = r2(a.usoPct * 100);
     $('ajGastosLista').innerHTML = (cfg.gastos || []).map(function (g, i) {
       return '<label>' + esc(g.nombre) + ' ($) <input class="gMonto" data-i="' + i + '" type="number" min="0" step="any" value="' + esc(g.monto) + '"></label>';
     }).join('');
@@ -297,7 +298,7 @@
     $('ajGastosPct').value = r2((a.gastosPct === undefined || a.gastosPct === '' ? 1 : a.gastosPct) * 100);
     $('ajMetodo').value = a.metodo; $('ajGanancia').value = r2(a.ganancia * 100);
     $('ajImpresoras').innerHTML = cfg.impresoras.map(function (p) {
-      return '<tr><td>' + esc(p.nombre) + '</td>' + cel('iConsumo', p.consumo) + cel('iValor', p.valor) + cel('iResidual', p.residual) + cel('iVida', p.vida) + cel('iMant', p.mantenimiento) + '<td>' + $$(Number(p.vida) > 0 ? (Number(p.valor) - Number(p.residual)) / Number(p.vida) : 0) + '</td></tr>';
+      return '<tr><td>' + esc(p.nombre) + '</td>' + cel('iCant', p.cantidad) + cel('iConsumo', p.consumo) + cel('iValor', p.valor) + cel('iResidual', p.residual) + cel('iVida', p.vida) + cel('iMant', p.mantenimiento) + '<td>' + $$(Number(p.vida) > 0 ? (Number(p.valor) - Number(p.residual)) / Number(p.vida) : 0) + '</td></tr>';
     }).join('');
     $('ajMateriales').innerHTML = cfg.materiales.map(function (m) {
       return '<tr><td>' + esc(m.nombre) + '</td>' + cel('mRecargo', r2(m.recargo * 100)) + cel('mDesgaste', r2(m.desgaste * 100)) + '</tr>';
@@ -308,7 +309,11 @@
   function totalesGastos() {
     var t = 0;
     Array.prototype.forEach.call(document.querySelectorAll('#ajGastosLista .gMonto'), function (i) { t += Number(i.value) || 0; });
-    var h = Number($('ajHoras').value) || 0;
+    var nImp = 0;
+    Array.prototype.forEach.call(document.querySelectorAll('#ajImpresoras .iCant'), function (i) { nImp += Number(i.value) || 0; });
+    var h = nImp * (Number($('ajHorasDia').value) || 0) * (Number($('ajDiasMes').value) || 0) * (Number($('ajUso').value) || 0) / 100;
+    $('ajCantTotal').textContent = r2(nImp);
+    $('ajHorasCalc').textContent = r2(h);
     var pct = $('ajGastosPct').value === '' ? 100 : Number($('ajGastosPct').value);
     $('ajGastosTotal').textContent = $$(t);
     $('ajGastosAsig').textContent = $$(t * pct / 100);
@@ -321,12 +326,13 @@
       ajustes: {
         electricidad: v('ajElectricidad'), trabajoManual: v('ajManual'), diseno: v('ajDiseno'),
         gastosPct: v('ajGastosPct') === '' ? '' : Number(v('ajGastosPct')) / 100,
-        horasMes: v('ajHoras'), cargoFijo: v('ajCargo'),
+        horasDia: v('ajHorasDia'), diasMes: v('ajDiasMes'), usoPct: v('ajUso') === '' ? '' : Number(v('ajUso')) / 100,
+        cargoFijo: v('ajCargo'),
         metodo: v('ajMetodo'), ganancia: v('ajGanancia') === '' ? '' : Number(v('ajGanancia')) / 100
       },
       gastos: Array.prototype.map.call(document.querySelectorAll('#ajGastosLista .gMonto'), function (i) { return { monto: i.value }; }),
       impresoras: Array.prototype.map.call($('ajImpresoras').children, function (tr) {
-        return { consumo: col(tr, 'iConsumo'), valor: col(tr, 'iValor'), residual: col(tr, 'iResidual'), vida: col(tr, 'iVida'), mantenimiento: col(tr, 'iMant') };
+        return { cantidad: col(tr, 'iCant'), consumo: col(tr, 'iConsumo'), valor: col(tr, 'iValor'), residual: col(tr, 'iResidual'), vida: col(tr, 'iVida'), mantenimiento: col(tr, 'iMant') };
       }),
       materiales: Array.prototype.map.call($('ajMateriales').children, function (tr) {
         return { recargo: col(tr, 'mRecargo') === '' ? '' : Number(col(tr, 'mRecargo')) / 100, desgaste: col(tr, 'mDesgaste') === '' ? '' : Number(col(tr, 'mDesgaste')) / 100 };
@@ -370,7 +376,8 @@
     $('ajGuardar').addEventListener('click', guardarAjustes);
     $('ajEntrar').addEventListener('click', entrarAjustes);
     $('ajBloquear').addEventListener('click', bloquearAjustes);
-    $('ajHoras').addEventListener('input', totalesGastos);
+    ['ajHorasDia', 'ajDiasMes', 'ajUso'].forEach(function (id) { $(id).addEventListener('input', totalesGastos); });
+    $('ajImpresoras').addEventListener('input', totalesGastos);
     $('ajGastosPct').addEventListener('input', totalesGastos);
     $('ajGastosLista').addEventListener('input', totalesGastos);
     $('modoPinOk').addEventListener('click', function () { var p = $('modoPin').value.trim(); if (p) salirModoEmpleado(p); });
