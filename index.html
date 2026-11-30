@@ -7,7 +7,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <meta name="theme-color" content="#1f3a5f">
-  <link rel="stylesheet" href="style.css?v=16">
+  <link rel="stylesheet" href="style.css?v=17">
 </head>
 <body>
   <header>
@@ -153,6 +153,33 @@
     </section>
 
 
+    <div id="dlgHist" class="modal" hidden>
+      <div class="modalCaja">
+        <h2 id="hTitulo">Editar cotización</h2>
+        <p id="hAviso" class="msg"></p>
+        <div id="hCampos">
+          <div class="fila">
+            <label>Cliente <input id="hCliente"></label>
+            <label>Producto <input id="hProducto"></label>
+          </div>
+          <div class="fila">
+            <label>Unidades <input id="hUnidades" type="number" min="0" step="any"></label>
+            <label>Filamento <input id="hFilamento"></label>
+            <label>Gramos <input id="hGramos" type="number" min="0" step="any"></label>
+            <label>Horas <input id="hHoras" type="number" min="0" step="any"></label>
+          </div>
+          <div class="fila">
+            <label>Costo ($) <input id="hCosto" type="number" min="0" step="any"></label>
+            <label>Venta ($) <input id="hVenta" type="number" min="0" step="any"></label>
+          </div>
+          <label>Notas <textarea id="hNotas" rows="2"></textarea></label>
+        </div>
+        <div id="hPinBox"><label>PIN de administrador <input id="hPin" type="password" class="grande" autocomplete="new-password"></label></div>
+        <div class="fila"><button id="hOk" class="principal">Guardar cambios</button><button id="hCancel" type="button">Cancelar</button></div>
+        <p id="msgHist" class="msg"></p>
+      </div>
+    </div>
+
     <div id="dlgPres" class="modal" hidden>
       <div class="modalCaja">
         <h2>Presupuesto en PDF</h2>
@@ -221,12 +248,12 @@
       </div>
       <p id="msgModo" class="msg"></p>
       <h2 style="margin-top:24px">Actualizar la app</h2>
-      <p>Si no ves los cambios nuevos, tocá este botón: borra la copia guardada y recarga. Versión 16.</p>
+      <p>Si no ves los cambios nuevos, tocá este botón: borra la copia guardada y recarga. Versión 17.</p>
       <button id="actualizarApp" type="button">Buscar actualización</button>
     </section>
   </main>
 
-  <script src="calc.js?v=16"></script>
-  <script src="app.js?v=16"></script>
+  <script src="calc.js?v=17"></script>
+  <script src="app.js?v=17"></script>
 </body>
 </html>

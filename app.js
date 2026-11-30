@@ -181,7 +181,7 @@
       $('filasHistorial').innerHTML = (filasCache = d.filas).map(function (f, i) {
         return '<tr><td>' + fechaCorta(f.fecha) + '</td><td>' + esc(f.cliente) + '</td><td>' + esc(f.producto) + '</td><td>' + esc(f.unidades) +
           '</td><td>' + esc(f.impresora) + '</td><td>' + esc(f.filamento) + '</td><td class="soloAdmin">' + $$(Number(f.costo)) + '</td><td>' + $$(Number(f.venta)) +
-          '</td><td class="soloAdmin">' + (f.ganancia === '' ? '-' : $$(Number(f.ganancia))) + '</td><td>' + esc(f.notas) + '</td><td><button class="btnPdf" data-i="' + i + '">PDF</button></td></tr>';
+          '</td><td class="soloAdmin">' + (f.ganancia === '' ? '-' : $$(Number(f.ganancia))) + '</td><td>' + esc(f.notas) + '</td><td class="celdaAcciones"><button class="btnPdf" data-i="' + i + '">PDF</button> <button class="btnEd soloAdmin" data-i="' + i + '">Editar</button> <button class="btnDel soloAdmin" data-i="' + i + '">Eliminar</button></td></tr>';
       }).join('');
       msg('msgHistorial', d.filas.length ? '' : 'Todavía no hay cotizaciones guardadas.');
     }).catch(function (e) { msg('msgHistorial', e.message, 'error'); });
@@ -214,6 +214,42 @@
   }
 
   // ---------- presupuesto en PDF ----------
+  var histSel = null, histModo = '';
+  function abrirHist(modo, f) {
+    histSel = f; histModo = modo;
+    $('hTitulo').textContent = modo === 'editar' ? 'Editar cotización' : 'Eliminar cotización';
+    $('hCampos').hidden = modo !== 'editar';
+    if (modo === 'editar') {
+      $('hCliente').value = f.cliente; $('hProducto').value = f.producto; $('hUnidades').value = f.unidades;
+      $('hFilamento').value = f.filamento; $('hGramos').value = f.gramos; $('hHoras').value = f.horas;
+      $('hCosto').value = f.costo; $('hVenta').value = f.venta; $('hNotas').value = f.notas;
+      $('hAviso').textContent = 'Los cambios se guardan en la hoja Historial. La ganancia se recalcula sola con el costo y la venta.';
+    } else {
+      $('hAviso').textContent = 'Se va a eliminar de la planilla la cotización de ' + (f.cliente || '(sin cliente)') + ' · ' + (f.producto || '(sin producto)') +
+        ' (' + fechaCorta(f.fecha) + ', venta ' + $$(Number(f.venta)) + '). No se puede deshacer.';
+    }
+    $('hPinBox').hidden = !!pinAdmin; $('hPin').value = '';
+    $('hOk').textContent = modo === 'editar' ? 'Guardar cambios' : 'Eliminar'; $('hOk').className = modo === 'editar' ? 'principal' : 'peligro';
+    msg('msgHist', ''); $('dlgHist').hidden = false;
+    if (!pinAdmin) $('hPin').focus();
+  }
+  function confirmarHist() {
+    var pin = pinAdmin || $('hPin').value.trim();
+    if (!pin) { msg('msgHist', 'Ingresá el PIN de administrador.', 'error'); return; }
+    var base = { fila: histSel.fila, esperado: { cliente: histSel.cliente, producto: histSel.producto }, pin: pin };
+    var p;
+    if (histModo === 'editar') {
+      var v = function (id) { return $(id).value; };
+      base.datos = { cliente: v('hCliente'), producto: v('hProducto'), unidades: v('hUnidades'), filamento: v('hFilamento'),
+        gramos: v('hGramos'), horas: v('hHoras'), costo: v('hCosto'), venta: v('hVenta'), notas: v('hNotas') };
+      p = postApi('editarHistorial', base);
+    } else p = postApi('eliminarHistorial', base);
+    $('hOk').disabled = true; msg('msgHist', 'Guardando…');
+    p.then(function () { pinAdmin = pin; $('dlgHist').hidden = true; cargarHistorial(); })
+      .catch(function (e) { msg('msgHist', e.message, 'error'); if (/PIN|intentos/.test(e.message)) { pinAdmin = ''; $('hPinBox').hidden = false; } })
+      .then(function () { $('hOk').disabled = false; });
+  }
+
   function abrirPresupuesto(f) {
     presFila = f;
     $('presResumen').textContent = (f.cliente || 'Sin cliente') + ' · ' + (f.producto || 'Sin producto') + ' · ' + f.unidades + ' u. · ' + $$(Number(f.venta));
@@ -407,8 +443,13 @@
     $('guardar').addEventListener('click', guardarCotizacion);
     $('filasHistorial').addEventListener('click', function (e) {
       var b = e.target.closest('.btnPdf'); if (b) abrirPresupuesto(filasCache[Number(b.dataset.i)]);
+      var be = e.target.closest('.btnEd'); if (be) abrirHist('editar', filasCache[Number(be.dataset.i)]);
+      var bd = e.target.closest('.btnDel'); if (bd) abrirHist('eliminar', filasCache[Number(bd.dataset.i)]);
     });
     $('pGenerar').addEventListener('click', generarPresupuesto);
+    $('hOk').addEventListener('click', confirmarHist);
+    $('hCancel').addEventListener('click', function () { $('dlgHist').hidden = true; });
+    $('hPin').addEventListener('keydown', function (e) { if (e.key === 'Enter') confirmarHist(); });
     $('pCerrar').addEventListener('click', function () { $('dlgPres').hidden = true; });
     $('recargar').addEventListener('click', cargarHistorial);
     $('apiUrl').value = leer('apiUrl');

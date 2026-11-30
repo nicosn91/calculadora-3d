@@ -26,6 +26,8 @@ function doPost(e) {
     var d = JSON.parse(e.postData.contents);
     if (d.token !== API_TOKEN) return respuesta_({ ok: false, error: 'token' });
     if (d.action === 'guardar') return respuesta_({ ok: true, fila: guardarFila_(d.fila) });
+    if (d.action === 'editarHistorial') { pinOk_(d.pin); return respuesta_({ ok: true, fila: editarFila_(d) }); }
+    if (d.action === 'eliminarHistorial') { pinOk_(d.pin); return respuesta_({ ok: true, eliminada: eliminarFila_(d) }); }
     if (d.action === 'verificarPin') { pinOk_(d.pin); return respuesta_({ ok: true }); }
     if (d.action === 'guardarConfig') { pinOk_(d.pin); guardarConfig_(d.config); return respuesta_({ ok: true, config: leerConfig_() }); }
     return respuesta_({ ok: false, error: 'accion' });
@@ -71,8 +73,9 @@ function leerHistorial_(limite) {
   if (n === 0) return [];
   var desde = Math.max(0, n - limite);
   var vals = h.getRange(2 + desde, 1, n - desde, 15).getValues();
-  return vals.map(function (r) {
+  return vals.map(function (r, j) {
     return {
+      fila: 2 + desde + j,
       fecha: r[0] instanceof Date ? r[0].toISOString() : r[0],
       cliente: r[1], producto: r[2], unidades: r[3], impresora: r[4], filamento: r[5],
       gramos: r[6], horas: r[7], kwh: r[8], consumo: r[9], costo: r[10], venta: r[11],
@@ -96,6 +99,65 @@ function guardarFila_(f) {
   h.getRange(destino, 1).setNumberFormat('dd/mm/yyyy');
   h.getRange(destino, 14, 1, 2).setValues([[f.porcentaje === undefined ? '' : f.porcentaje, f.notas || '']]);
   return destino;
+}
+
+// ---- Editar / eliminar filas del Historial (piden PIN) ----
+function filaHistorial_(h, d) {
+  var fila = Number(d.fila);
+  var colA = h.getRange('A2:A').getValues();
+  var n = 0;
+  while (n < colA.length && colA[n][0] !== '') n++;
+  if (!(fila >= 2 && fila <= n + 1)) throw new Error('La fila ya no existe. Recargá el historial.');
+  var r = h.getRange(fila, 1, 1, 3).getValues()[0];
+  var esp = d.esperado || {};
+  if (String(r[1]) !== String(esp.cliente) || String(r[2]) !== String(esp.producto)) throw new Error('La fila cambió en la planilla. Recargá el historial.');
+  return { fila: fila, ultima: n + 1 };
+}
+
+function editarFila_(d) {
+  var lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    var h = SpreadsheetApp.getActive().getSheetByName('Historial');
+    var f = filaHistorial_(h, d);
+    var x = d.datos || {};
+    var texto = function (v) {
+      var t = String(v === undefined || v === null ? '' : v).slice(0, 300);
+      return /^[=+\-@]/.test(t) ? "'" + t : t; // evita que el texto se tome como fórmula
+    };
+    var numero = function (v, nombre) { return (v === '' || v === null || v === undefined) ? '' : num_(v, nombre); };
+    var vals = {
+      unidades: numero(x.unidades, 'unidades'), gramos: numero(x.gramos, 'gramos'), horas: numero(x.horas, 'horas'),
+      costo: numero(x.costo, 'costo'), venta: numero(x.venta, 'venta')
+    };
+    h.getRange(f.fila, 2, 1, 2).setValues([[texto(x.cliente), texto(x.producto)]]);
+    h.getRange(f.fila, 4).setValue(vals.unidades);
+    h.getRange(f.fila, 6).setValue(texto(x.filamento));
+    h.getRange(f.fila, 7, 1, 2).setValues([[vals.gramos, vals.horas]]);
+    h.getRange(f.fila, 11, 1, 2).setValues([[vals.costo, vals.venta]]);
+    h.getRange(f.fila, 15).setValue(texto(x.notas));
+    return f.fila;
+  } finally { lock.releaseLock(); }
+}
+
+function eliminarFila_(d) {
+  var lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    var h = SpreadsheetApp.getActive().getSheetByName('Historial');
+    var f = filaHistorial_(h, d);
+    // No se borra la fila entera para no llevarse la fórmula de la columna M (ganancia): se suben los datos.
+    if (f.fila < f.ultima) {
+      var cant = f.ultima - f.fila;
+      var a = h.getRange(f.fila + 1, 1, cant, 12).getValues();
+      var b = h.getRange(f.fila + 1, 14, cant, 2).getValues();
+      h.getRange(f.fila, 1, cant, 12).setValues(a);
+      h.getRange(f.fila, 14, cant, 2).setValues(b);
+    }
+    h.getRange(f.ultima, 1, 1, 12).clearContent();
+    h.getRange(f.ultima, 14, 1, 2).clearContent();
+    return true;
+  } finally { lock.releaseLock(); }
 }
 
 function num_(v, nombre) {
