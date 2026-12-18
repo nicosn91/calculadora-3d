@@ -23,12 +23,3 @@ Este repositorio es público, por eso **no contiene** costos, tarifas, cotizacio
 4. Copiá la dirección que termina en `/exec` y pegala en la app, junto con la clave.
 
 La planilla tiene que tener las hojas `Cotizador`, `Ajustes` y `Historial` con la estructura que usa el código.
-
-## App de asistencia (`asistencia/`)
-
-App instalable para que el personal marque "Ingresé" y "Me fui" con su PIN. Se abre en `https://nicosn91.github.io/calculadora-3d/asistencia/`.
-
-- La hora la pone el servidor de Google y las marcas se guardan en una planilla que solo ve el dueño.
-- El código de la planilla está en `asistencia/apps-script/` (`Code.gs`, `Index.html`, `appsscript.json`). Los nombres y PIN reales se cargan en la función `configurar()` dentro de Apps Script, nunca en este repositorio.
-- Todos los días a las 21 h se cierran las salidas sin marcar y llega un mail con la lista.
-- La primera vez, en cada computadora, la app pide la dirección `/exec` de la implementación (botón "Conexión" abajo). Queda guardada solo en esa computadora.
