@@ -8,6 +8,12 @@
  */
 
 const TZ = 'America/Argentina/Buenos_Aires';
+// Planilla donde se guardan las horas (el ID es lo que está entre /d/ y /edit en su dirección).
+// Si el script está pegado a la planilla (Extensiones > Apps Script) se puede dejar vacío.
+const ID_PLANILLA = '';
+function libro_() {
+  return ID_PLANILLA ? SpreadsheetApp.openById(ID_PLANILLA) : SpreadsheetApp.getActiveSpreadsheet();
+}
 const HOJA_JORNADAS = 'Tramos';            // una fila por cada ingreso/salida
 const HOJA_DIARIO = 'Resumen diario';     // horas por día y empleado (reales y redondeadas)
 const HOJA_MENSUAL = 'Resumen mensual';   // horas redondeadas por mes y empleado
@@ -43,7 +49,7 @@ function configurar() {
   };
   PropertiesService.getScriptProperties().setProperty('PINES', JSON.stringify(pines));
 
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const ss = libro_();
   ss.setSpreadsheetTimeZone(TZ);
   [HOJA_JORNADAS, HOJA_DIARIO, HOJA_MENSUAL, HOJA_LOG].forEach(hoja_);
   recalcularResumen();
@@ -86,7 +92,7 @@ function revisarSalidasSinMarcar() {
     lock.releaseLock();
   }
   if (!pendientes.length) return;
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const ss = libro_();
   MailApp.sendEmail(Session.getEffectiveUser().getEmail(),
     'Asistencia: ' + pendientes.length + (pendientes.length === 1 ? ' salida sin marcar' : ' salidas sin marcar'),
     'Estas personas marcaron "Ingresé" y no marcaron "Me fui":\n\n- ' + pendientes.join('\n- ') +
@@ -388,7 +394,7 @@ function limpiar_(sh, cols) {
 }
 
 function hoja_(nombre) {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const ss = libro_();
   let sh = ss.getSheetByName(nombre);
   if (!sh) {
     sh = ss.insertSheet(nombre);
