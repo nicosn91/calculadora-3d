@@ -165,6 +165,21 @@
     }).then(function () { $('guardar').disabled = false; });
   }
 
+  // ---------- nueva cotización ----------
+  function nuevaCotizacion() {
+    ['cliente', 'producto', 'notas', 'precioManual'].forEach(function (id) { $(id).value = ''; });
+    ['horas', 'minutos', 'manualMin', 'disenoMin', 'embalaje', 'accesorios', 'otros'].forEach(function (id) { $(id).value = 0; });
+    $('unidades').value = 1;
+    Array.prototype.forEach.call(document.querySelectorAll('#colores tr'), function (tr) {
+      tr.querySelector('.nombreColor').value = '';
+      tr.querySelector('.pieza').value = '';
+      tr.querySelector('.purga').value = '';
+    });
+    msg('msgGuardar', '', '');
+    recalcular();
+    $('cliente').focus();
+  }
+
   function msg(id, t, clase) { var el = $(id); el.textContent = t; el.className = 'msg ' + (clase || ''); }
 
   // ---------- historial ----------
@@ -441,6 +456,7 @@
       Promise.all(p).then(function () { location.reload(); });
     });
     $('guardar').addEventListener('click', guardarCotizacion);
+    $('nueva').addEventListener('click', nuevaCotizacion);
     $('filasHistorial').addEventListener('click', function (e) {
       var b = e.target.closest('.btnPdf'); if (b) abrirPresupuesto(filasCache[Number(b.dataset.i)]);
       var be = e.target.closest('.btnEd'); if (be) abrirHist('editar', filasCache[Number(be.dataset.i)]);
